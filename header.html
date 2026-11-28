@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="bi bi-paw-fill text-warning"></i> Marcando Huellas
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#menuPrincipal">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav w-100">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/servicios}">Servicios</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/mascotas}">Mascotas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/contacto}">Contacto</a>
+                </li>
+                <li class="nav-item" th:if="${session.usuarioActivo} == null">
+                    <a class="nav-link" th:href="@{/registro}">Registrarse</a>
+                </li>
+                <li class="nav-item" th:if="${session.usuarioActivo} == null">
+                    <a class="nav-link" th:href="@{/sesion}">Iniciar Sesión</a>
+                </li>
+                <li class="nav-item ml-lg-auto ms-lg-auto" th:if="${session.usuarioActivo != null and session.usuarioActivo.rol.nombreRol != 'ADMIN'}">                    <span class="nav-link text-warning fw-bold">
+                        <i class="bi bi-person-circle"></i>
+                        <span th:text="${session.usuarioActivo.nombres}">Usuario</span>
+                    </span>
+                </li>
+                <li class="nav-item ml-lg-auto ms-lg-auto" th:if="${session.usuarioActivo != null and session.usuarioActivo.rol.nombreRol == 'ADMIN'}">
+                    <a class="nav-link text-warning fw-bold" th:href="@{/administracion}">
+                        <i class="bi bi-speedometer2"></i> Administración
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${session.usuarioActivo != null and session.usuarioActivo.rol.nombreRol != 'ADMIN'}">
+                    <a class="nav-link" th:href="@{/reservas}">
+                        <i class="bi bi-calendar-check"></i> Mis reservas
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${session.usuarioActivo != null}">
+                    <form th:action="@{/cerrar-sesion}" method="post" class="form-inline m-0">
+                        <button type="submit" class="btn btn-link nav-link text-danger">
+                            <i class="bi bi-box-arrow-right"></i> Salir
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+</header>
+</body>
+</html>

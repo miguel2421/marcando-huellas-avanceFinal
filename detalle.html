@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcando Huellas - Conoce a la Mascota</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column" style="min-height: 100vh; padding-top: 70px;">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+<div class="container mt-4">
+    <nav>
+        <ol class="breadcrumb bg-light">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-warning font-weight-bold">Inicio</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/mascotas}" class="text-warning font-weight-bold">Mascotas</a></li>
+            <li class="breadcrumb-item active" th:text="'Detalle de ' + ${mascota.nombre}">Detalle</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="container my-4">
+    <div class="row">
+        <div class="col-12 col-md-6 mb-4">
+            <div class="card shadow-sm border-0 mb-3">
+                <img th:src="@{'/img/' + ${mascota.imagenUrl}}" class="card-img-top rounded w-100" style="height: 400px; object-fit: contain;" th:alt="${mascota.nombre}">
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 mb-4">
+            <div class="d-flex align-items-center mb-3">
+                <h1 class="font-weight-bold mb-0 mr-3" th:text="${mascota.nombre}">Cargando...</h1>
+
+                <span class="badge px-3 py-2 rounded-pill font-weight-bold text-uppercase badge-success"
+                      th:if="${mascota.estado == 'Disponible'}" th:text="${mascota.estado}">Disponible</span>
+                <span class="badge px-3 py-2 rounded-pill font-weight-bold text-uppercase badge-warning"
+                      th:if="${mascota.estado == 'En proceso'}" th:text="${mascota.estado}">En proceso</span>
+                <span class="badge px-3 py-2 rounded-pill font-weight-bold text-uppercase badge-secondary"
+                      th:if="${mascota.estado == 'Adoptada'}" th:text="${mascota.estado}">Adoptada</span>
+            </div>
+            <h5 class="font-weight-bold mt-4 mb-3 text-secondary">Ficha Técnica</h5>
+
+            <ul class="list-group shadow-sm mb-4">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold"><i class="bi bi-calendar3 text-warning"></i> Edad:</span>
+                    <span class="text-dark font-weight-bold" th:text="${mascota.edad}">---</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold">
+                        <i class="bi bi-gender-female text-danger" th:if="${mascota.sexo == 'Hembra'}"></i>
+                        <i class="bi bi-gender-male text-primary" th:unless="${mascota.sexo == 'Hembra'}"></i>
+                        Género:
+                    </span>
+                    <span class="text-dark font-weight-bold" th:text="${mascota.sexo}">---</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold"><i class="bi bi-tag text-info"></i> Raza:</span>
+                    <span class="text-dark font-weight-bold" th:text="${mascota.raza}">---</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold"><i class="bi bi-shield-fill-check text-success"></i> Características:</span>
+                    <span class="text-dark font-weight-bold" th:text="${mascota.caracteristicas}">---</span>
+                </li>
+            </ul>
+
+            <h5 class="font-weight-bold text-secondary">Su Historia</h5>
+            <p class="text-justify" th:text="${mascota.historia}"></p>
+
+            <div class="row mt-4">
+                <div class="col-12 col-sm-6 mb-2">
+                    <button class="btn btn-warning btn-block btn-lg font-weight-bold text-dark shadow-sm" id="btn-adoptar"
+                            data-toggle="modal" data-target="#modalAdopcion" th:data-nombre="${mascota.nombre}">
+                        <i class="bi bi-heart-fill text-danger"></i> ¡Quiero Adoptarlo!
+                    </button>
+                </div>
+                <div class="col-12 col-sm-6 mb-2">
+                    <a th:href="@{/mascotas}" class="btn btn-outline-secondary btn-block btn-lg">
+                        <i class="bi bi-arrow-left"></i> Volver al Catálogo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+<div class="modal fade" id="modalAdopcion" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-heart-fill text-danger"></i> Solicitud de Adopción
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <form th:action="@{/solicitudes/enviar}" method="post">
+                        <div class="form-group">
+                            <label for="nombreMascota" class="font-weight-bold">Mascota elegida:</label>
+                            <input type="text" name="mascotaNombre" class="form-control bg-light text-dark font-weight-bold" id="nombreMascota" readonly>
+                        </div>
+
+                        <div th:if="${session.usuarioActivo != null}">
+                            <div class="form-group">
+                                <label for="nombreUsuario">Solicitante:</label>
+                                <input type="text" class="form-control" id="nombreUsuario"
+                                       th:value="${session.usuarioActivo.nombreCompleto}" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono de contacto:</label>
+                                <input type="text" class="form-control" id="telefono"
+                                       th:value="${session.usuarioActivo.telefono}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" th:if="${session.usuarioActivo == null}">
+                            Debes <a th:href="@{/sesion}" class="font-weight-bold">iniciar sesión</a> para enviar una solicitud de adopción.
+                        </div>
+
+                        <div class="text-right mt-4">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning font-weight-bold text-dark"
+                                    th:disabled="${session.usuarioActivo == null}">Enviar Solicitud</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+<script>
+    $('#modalAdopcion').on('show.bs.modal', function (event) {
+        var boton = $(event.relatedTarget);
+        $('#nombreMascota').val(boton.data('nombre'));
+    });
+</script>
+</body>
+</html>

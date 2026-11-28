@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcando Huellas - Registro de Usuario</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            padding-top: 70px;
+        }
+
+        .card-registro {
+            max-width: 480px;
+            margin: 0 auto;
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+    <div class="bg-light py-4 text-center border-bottom mb-4">
+        <div class="container">
+            <h1 class="display-4 font-weight-bold">Crear una Cuenta</h1>
+            <p class="lead">Regístrate para formar parte de nuestra comunidad y gestionar tus adopciones.</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="card card-registro shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title text-center mb-4 font-weight-bold">
+                    <i class="bi bi-person-plus-fill text-warning"></i> Registro
+                </h4>
+
+                <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+                <div class="alert alert-success" th:if="${registrado}">
+                    <i class="bi bi-check-circle-fill"></i>
+                    ¡Cuenta creada con éxito! Ya puedes iniciar sesión.
+                </div>
+
+                <form th:action="@{/registro/guardar}" th:object="${usuario}" method="post" novalidate>
+                    <div class="form-group mb-3">
+                        <label for="regNombres" class="font-weight-bold">Nombres:</label>
+                        <input type="text" th:field="*{nombres}" class="form-control" id="regNombres"
+                               th:classappend="${#fields.hasErrors('nombres')} ? 'is-invalid'"
+                               placeholder="Ej. Juan Carlos">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="regApellidos" class="font-weight-bold">Apellidos:</label>
+                        <input type="text" th:field="*{apellidos}" class="form-control" id="regApellidos"
+                               th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid'"
+                               placeholder="Ej. Pérez Gómez">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="regCorreo" class="font-weight-bold">Correo Electrónico:</label>
+                        <input type="text" th:field="*{correo}" class="form-control" id="regCorreo"
+                               th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'"
+                               placeholder="nombre@correo.com">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="regTelefono" class="font-weight-bold">Teléfono (opcional):</label>
+                        <input type="text" th:field="*{telefono}" class="form-control" id="regTelefono"
+                               th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'"
+                               placeholder="Ej. 987654321">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="regPassword" class="font-weight-bold">Contraseña:</label>
+                        <input type="password" th:field="*{contrasena}" class="form-control" id="regPassword"
+                               th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'"
+                               placeholder="Mínimo 6 caracteres">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 font-weight-bold text-dark mt-2">
+                        Registrarse
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <small class="text-muted">¿Ya tienes cuenta? <a th:href="@{/sesion}" class="text-warning font-weight-bold">Inicia Sesión aquí</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcando Huellas - Contáctanos</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column" style="min-height: 100vh; padding-top: 70px;">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+<div class="bg-success bg-opacity-25 py-5 text-center border-bottom">
+    <div class="container">
+        <h1 class="display-4 font-weight-bold">Ponte en Contacto</h1>
+        <p class="lead text-muted">¿Tienes dudas, deseas ser voluntario o quieres visitarnos? Déjanos un mensaje.</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12 col-md-6 mb-5">
+            <div class="card shadow-sm p-4 border-0">
+                <h3 class="font-weight-bold mb-4 text-dark">
+                    <i class="bi bi-envelope-paper text-primary"></i> Envíanos un Mensaje
+                </h3>
+
+                <div class="alert alert-success" th:if="${enviado}">
+                    <i class="bi bi-check-circle-fill"></i>
+                    ¡Hola <span th:text="${nombreEnviado}">amigo</span>! Tu mensaje fue enviado con éxito. Te responderemos pronto.
+                </div>
+
+                <form th:action="@{/contacto/enviar}" th:object="${contacto}" method="post" novalidate>
+
+                    <div class="form-group mb-2">
+                        <label for="conNombre" class="font-weight-bold">Nombre Completo:</label>
+                        <div class="input-group mb-1">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            </div>
+                            <input type="text" id="conNombre" th:field="*{nombre}" class="form-control"
+                                th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+                                placeholder="Ej. Juan Pérez">
+                        </div>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label for="conEmail" class="font-weight-bold">Correo Electrónico:</label>
+                        <div class="input-group mb-1">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            </div>
+                            <input type="text" id="conEmail" th:field="*{email}" class="form-control"
+                                th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                placeholder="correo@ejemplo.com">
+                        </div>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label for="conAsunto" class="font-weight-bold">Asunto de tu consulta:</label>
+                        <select id="conAsunto" th:field="*{asunto}" class="form-control"
+                                th:classappend="${#fields.hasErrors('asunto')} ? 'is-invalid'">
+                            <option value="Adopción">Quiero Adoptar una Mascota</option>
+                            <option value="Voluntariado">Ser Voluntario / Apadrinar</option>
+                            <option value="Donación">Donaciones y Apoyo Económico</option>
+                            <option value="Otros">Otras consultas generales</option>
+                        </select>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('asunto')}" th:errors="*{asunto}"></div>
+                    </div>
+
+                    <div class="form-group mb-1">
+                        <label for="conMensaje" class="font-weight-bold">Tu Mensaje o Consulta:</label>
+                        <textarea id="conMensaje" th:field="*{mensaje}" class="form-control" rows="4"
+                                th:classappend="${#fields.hasErrors('mensaje')} ? 'is-invalid'"
+                                placeholder="Escribe aquí detalladamente lo que necesitas..."></textarea>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}"></div>
+                    </div>
+
+                    <br>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg font-weight-bold shadow-sm">
+                        <i class="bi bi-send-fill"></i> Enviar Mensaje
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 mb-5">
+            <div class="card bg-dark text-white p-4 border-0 mb-4 shadow-sm">
+                <h3 class="font-weight-bold text-warning mb-4">
+                    <i class="bi bi-info-circle-fill"></i> Datos del Refugio
+                </h3>
+
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="bi bi-geo-alt-fill text-warning mr-3" style="font-size: 1.3rem;"></i>
+                        <div>
+                            <span class="font-weight-bold d-block">Nuestra Dirección:</span>
+                            <span class="text-white-50">Av. Universitaria 123, San Miguel, Lima, Perú.</span>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="bi bi-telephone-fill text-warning mr-3" style="font-size: 1.3rem;"></i>
+                        <div>
+                            <span class="font-weight-bold d-block">Teléfono Celular:</span>
+                            <span class="text-white-50">+51 987 654 321 (Atención de 09:00 AM a 06:00 PM)</span>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="bi bi-envelope-fill text-warning mr-3" style="font-size: 1.3rem;"></i>
+                        <div>
+                            <span class="font-weight-bold d-block">Correo Institucional:</span>
+                            <span class="text-white-50">contacto@huellitas.pe</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <br>
+            <div class="card border-0 bg-transparent text-center my-3">
+                <h5 class="font-weight-bold text-dark mb-2">
+                    <i class="bi bi-map-fill text-danger"></i> Ubícanos en el mapa
+                </h5>
+                <a href="https://maps.app.goo.gl/mcQe7qbA8SXnd2DR8" target="_blank">
+                    <img th:src="@{/img/mapa.jpg}" class="img-fluid rounded mx-auto d-block" style="max-height: 180px; object-fit: cover;" alt="Mapa ubicación">
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+</body>
+</html>

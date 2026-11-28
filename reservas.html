@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcando Huellas - Mis reservas</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100" style="padding-top: 70px;">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+<div class="bg-light py-4 text-center border-bottom mb-4">
+    <div class="container">
+        <h1 class="display-5 fw-bold"><i class="bi bi-calendar-check text-warning"></i> Mis reservas</h1>
+        <p class="lead mb-0">Aquí ves únicamente las reservas hechas con tu cuenta.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reservas}">
+                        <td th:text="${r.servicio.nombreServicio}">Servicio</td>
+                        <td th:text="${r.fecha}">2026-01-01</td>
+                        <td th:text="${r.hora != null} ? ${r.hora} : 'Todo el día'">10:00</td>
+                        <td>
+                            <span class="badge text-bg-warning text-dark" th:if="${r.estadoCita == 'Pendiente'}">Pendiente</span>
+                            <span class="badge text-bg-primary" th:if="${r.estadoCita == 'Confirmada'}">Confirmada</span>
+                            <span class="badge text-bg-success" th:if="${r.estadoCita == 'Atendida'}">Atendida</span>
+                            <span class="badge text-bg-secondary" th:if="${r.estadoCita == 'Cancelada'}">Cancelada</span>
+                        </td>
+                        <td>
+                            <form th:if="${r.estadoCita != 'Cancelada'}" th:action="@{/reservas/cancelar/{id}(id=${r.idCita})}"
+                                  method="post" class="d-inline" onsubmit="return confirm('¿Cancelar esta reserva?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Cancelar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reservas)}">
+                        <td colspan="5" class="text-center text-muted">Todavía no tienes reservas.
+                            <a th:href="@{/servicios}">Ver servicios</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

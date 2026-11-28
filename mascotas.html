@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Hogar de Marcando Huellas - Adopción de Mascotas</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100" style="padding-top: 70px;">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+<div class="container mt-4" th:if="${solicitudEnviada}">
+    <div class="alert alert-success text-center">
+        <i class="bi bi-check-circle-fill"></i>
+        ¡Gracias! Tu solicitud para adoptar a <strong th:text="${mascotaSolicitada}"></strong> fue enviada con éxito. Nos pondremos en contacto contigo pronto.
+    </div>
+</div>
+
+<div class="container text-center my-4">
+    <h1 class="font-weight-bold">Nuestro Catálogo de Mascotas</h1>
+    <p class="text-muted" th:text="'Contamos con ' + ${totalMascotas} + ' pequeños amigos listos para recibir amor.'">
+        Contamos con pequeños amigos listos para recibir amor.
+    </p>
+</div>
+
+<div class="container">
+    <div class="card shadow border-0 mb-4"
+         style="background: linear-gradient(135deg, #fff8e1 0%, #ffe9a8 100%); border-left: 6px solid #ffc107 !important;">
+        <div class="card-body">
+            <h6 class="fw-bold mb-3 text-dark">
+                <i class="bi bi-funnel-fill text-warning"></i> Encuentra a tu compañero ideal
+            </h6>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-4">
+                    <label for="fBuscar" class="form-label small fw-bold mb-1">Buscar</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="search" id="fBuscar" class="form-control"
+                               placeholder="Nombre, raza o historia...">
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label for="fEspecie" class="form-label small fw-bold mb-1">Especie</label>
+                    <select id="fEspecie" class="form-select">
+                        <option value="">Todas</option>
+                        <option value="perro">Perros</option>
+                        <option value="gato">Gatos</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label for="fSexo" class="form-label small fw-bold mb-1">Sexo</label>
+                    <select id="fSexo" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="macho">Macho</option>
+                        <option value="hembra">Hembra</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label for="fEdad" class="form-label small fw-bold mb-1">Edad</label>
+                    <select id="fEdad" class="form-select">
+                        <option value="">Todas</option>
+                        <option value="cachorro">Menos de 1 año</option>
+                        <option value="joven">1 a 3 años</option>
+                        <option value="adulto">Más de 3 años</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label for="fEstado" class="form-label small fw-bold mb-1">Estado</label>
+                    <select id="fEstado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="disponible">Disponible</option>
+                        <option value="en proceso">En proceso</option>
+                        <option value="adoptada">Adoptada</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <small class="text-dark fw-semibold" id="contadorResultados"></small>
+                <button type="button" class="btn btn-sm btn-dark" id="btnLimpiar">
+                    <i class="bi bi-x-circle"></i> Limpiar filtros
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-3">
+    <div class="row" id="listaMascotas">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4 tarjeta-mascota" th:each="m : ${mascotas}"
+             th:data-nombre="${m.nombre}"
+             th:data-especie="${m.especie}"
+             th:data-sexo="${m.sexo}"
+             th:data-edad="${m.edad}"
+             th:data-raza="${m.raza}"
+             th:data-estado="${m.estado}"
+             th:data-historia="${m.historia}">
+            <div class="card shadow-sm h-100">
+                <img th:src="@{'/img/' + ${m.imagenUrl}}" class="card-img-top w-100" style="height: 220px; object-fit: cover;" th:alt="${m.nombre}">
+                <div class="card-body">
+                    <h5 class="card-title font-weight-bold" th:text="${m.nombre}">Nombre</h5>
+                    <p class="card-text text-muted small">
+                        <i class="bi bi-gender-female text-danger" th:if="${m.sexo == 'Hembra'}"></i>
+                        <i class="bi bi-gender-male text-primary" th:unless="${m.sexo == 'Hembra'}"></i>
+                        <span th:text="${m.sexo}">Genero</span> • <span th:text="${m.edad}">Edad</span>
+                    </p>
+                    <p class="card-text" th:text="${m.historia}">Historia de la mascota.</p>
+                </div>
+                <div class="card-footer bg-white border-0 d-flex justify-content-between">
+                    <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modalAdopcion" th:data-nombre="${m.nombre}">
+                        <i class="bi bi-heart-fill text-danger"></i> Adoptar
+                    </button>
+                    <a th:href="@{/detalle(mascota=${m.nombre})}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-eye"></i> Ver más
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center text-muted py-5 d-none" id="sinResultados">
+        <i class="bi bi-emoji-frown" style="font-size: 3rem;"></i>
+        <h5 class="mt-3">No encontramos mascotas con esos filtros</h5>
+        <p>Prueba cambiando la búsqueda o presiona "Limpiar filtros".</p>
+    </div>
+</div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+<div class="modal fade" id="modalAdopcion" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-heart-fill text-danger"></i> Solicitud de Adopción
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <form th:action="@{/solicitudes/enviar}" method="post">
+                        <div class="form-group">
+                            <label for="nombreMascota" class="font-weight-bold">Mascota elegida:</label>
+                            <input type="text" name="mascotaNombre" class="form-control bg-light text-dark font-weight-bold" id="nombreMascota" readonly>
+                        </div>
+
+                        <div th:if="${session.usuarioActivo != null}">
+                            <div class="form-group">
+                                <label for="nombreUsuario">Solicitante:</label>
+                                <input type="text" class="form-control" id="nombreUsuario"
+                                       th:value="${session.usuarioActivo.nombreCompleto}" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono de contacto:</label>
+                                <input type="text" class="form-control" id="telefono"
+                                       th:value="${session.usuarioActivo.telefono}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" th:if="${session.usuarioActivo == null}">
+                            Debes <a th:href="@{/sesion}" class="font-weight-bold">iniciar sesión</a> para enviar una solicitud de adopción.
+                        </div>
+
+                        <div class="text-right mt-4">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning font-weight-bold text-dark"
+                                    th:disabled="${session.usuarioActivo == null}">Enviar Solicitud</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+<script>
+    $('#modalAdopcion').on('show.bs.modal', function (event) {
+        var boton = $(event.relatedTarget);
+        var mascota = boton.data('nombre');
+        $('#nombreMascota').val(mascota);
+    });
+</script>
+
+<script>
+    function limpiar(texto) {
+        return (texto || '').toString().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function edadEnMeses(texto) {
+        var t = limpiar(texto);
+        var m = t.match(/(\d+(?:[.,]\d+)?)/);
+        if (!m) { return null; }
+        var n = parseFloat(m[1].replace(',', '.'));
+        return t.indexOf('mes') !== -1 ? n : n * 12;
+    }
+
+    var tarjetas = Array.prototype.slice.call(document.querySelectorAll('.tarjeta-mascota'));
+    var campos = {
+        buscar: document.getElementById('fBuscar'),
+        especie: document.getElementById('fEspecie'),
+        sexo: document.getElementById('fSexo'),
+        edad: document.getElementById('fEdad'),
+        estado: document.getElementById('fEstado')
+    };
+
+    function filtrar() {
+        var texto = limpiar(campos.buscar.value);
+        var especie = campos.especie.value;
+        var sexo = campos.sexo.value;
+        var rangoEdad = campos.edad.value;
+        var estado = campos.estado.value;
+        var visibles = 0;
+
+        tarjetas.forEach(function (t) {
+            var d = t.dataset;
+            var meses = edadEnMeses(d.edad);
+            var ok = true;
+
+            if (texto) {
+                var pajar = limpiar(d.nombre + ' ' + d.raza + ' ' + d.historia + ' ' + d.especie);
+                ok = ok && pajar.indexOf(texto) !== -1;
+            }
+            if (especie) { ok = ok && limpiar(d.especie) === especie; }
+            if (sexo) { ok = ok && limpiar(d.sexo) === sexo; }
+            if (estado) { ok = ok && limpiar(d.estado) === estado; }
+            if (rangoEdad) {
+                if (meses === null) {
+                    ok = false;
+                } else if (rangoEdad === 'cachorro') {
+                    ok = ok && meses < 12;
+                } else if (rangoEdad === 'joven') {
+                    ok = ok && meses >= 12 && meses <= 36;
+                } else if (rangoEdad === 'adulto') {
+                    ok = ok && meses > 36;
+                }
+            }
+
+            t.classList.toggle('d-none', !ok);
+            if (ok) { visibles++; }
+        });
+
+        document.getElementById('contadorResultados').textContent =
+            'Mostrando ' + visibles + ' de ' + tarjetas.length + ' mascotas';
+        document.getElementById('sinResultados').classList.toggle('d-none', visibles !== 0);
+    }
+
+    Object.keys(campos).forEach(function (k) {
+        campos[k].addEventListener(k === 'buscar' ? 'input' : 'change', filtrar);
+    });
+
+    document.getElementById('btnLimpiar').addEventListener('click', function () {
+        Object.keys(campos).forEach(function (k) { campos[k].value = ''; });
+        filtrar();
+    });
+
+    filtrar();
+</script>
+</body>
+</html>

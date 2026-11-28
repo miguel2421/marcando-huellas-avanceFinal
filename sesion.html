@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcando Huellas - Iniciar Sesión</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            padding-top: 70px;
+        }
+
+        .card-sesion {
+            max-width: 450px;
+            margin: 0 auto;
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+    <div class="bg-light py-4 text-center border-bottom mb-4">
+        <div class="container">
+            <h1 class="display-4 font-weight-bold">Iniciar Sesión</h1>
+            <p class="lead">Ingresa a tu cuenta para gestionar tus adopciones y dar seguimiento a nuestras actividades.</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="card card-sesion shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title text-center mb-4 font-weight-bold">
+                    <i class="bi bi-box-arrow-in-right text-warning"></i> Acceso de Usuario
+                </h4>
+
+                <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+                <div class="alert alert-success" th:if="${exito}">
+                    <i class="bi bi-check-circle-fill"></i>
+                    ¡Bienvenido de nuevo, <span th:text="${usuarioActivo.nombreCompleto}">amigo</span>!
+                </div>
+
+                <form th:if="${!exito}" th:action="@{/sesion/entrar}" method="post">
+                    <div class="form-group mb-3">
+                        <label for="loginEmail" class="font-weight-bold">Correo Electrónico:</label>
+                        <input type="email" name="email" class="form-control" id="loginEmail" placeholder="nombre@correo.com" required>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="loginPassword" class="font-weight-bold">Contraseña:</label>
+                        <input type="password" name="password" class="form-control" id="loginPassword" placeholder="Ingresa tu contraseña" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 font-weight-bold text-dark mt-2">
+                        Iniciar Sesión
+                    </button>
+
+                    <button type="button" class="btn btn-outline-dark w-100 font-weight-bold mt-2"
+                            data-toggle="modal" data-target="#modalAdmin">
+                        <i class="bi bi-shield-lock-fill"></i> Ingresar como administrador
+                    </button>
+                </form>
+                <div class="text-center mt-3" th:unless="${exito}">
+                    <small class="text-muted">¿Aún no tienes cuenta? <a th:href="@{/registro}" class="text-warning font-weight-bold">Regístrate aquí</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+<div class="modal fade" id="modalAdmin" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-shield-lock-fill text-warning"></i> Acceso de Administrador
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" th:if="${errorAdmin}" th:text="${errorAdmin}"></div>
+                <div class="alert alert-info">Entra con tu cuenta de administrador; serás llevado al panel.</div>
+
+                <form th:action="@{/sesion/entrar}" method="post">
+                    <div class="form-group">
+                        <label for="adminEmail" class="font-weight-bold">Usuario (correo):</label>
+                        <input type="email" name="email" id="adminEmail" class="form-control"
+                               placeholder="admin@huellas.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminPassword" class="font-weight-bold">Contraseña:</label>
+                        <input type="password" name="password" id="adminPassword" class="form-control"
+                               placeholder="Contraseña de administrador" required>
+                    </div>
+                    <div class="text-right mt-4">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-warning font-weight-bold text-dark">Ingresar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+</body>
+</html>

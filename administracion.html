@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcando Huellas - Administración</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100" style="padding-top: 70px;">
+
+<div th:replace="~{fragmentos/header :: header}"></div>
+
+<main>
+<div class="bg-light py-4 text-start border-bottom mb-4">
+  <div class="container-fluid px-4">
+    <h1 class="display-4 fw-bold">
+         <i class="bi bi-speedometer2 text-warning"></i> Panel de Administración
+    </h1>
+    <p class="lead">Bienvenido, gestiona aquí las mascotas del refugio.</p>
+  </div>
+</div>
+
+<div class="container-fluid px-4 mb-5">
+
+  <div class="d-flex flex-wrap mb-3" style="gap: .5rem;">
+    <a class="btn btn-dark" th:href="@{/administracion/reservas}"><i class="bi bi-calendar-check"></i> Todas las reservas</a>
+    <a class="btn btn-dark" th:href="@{/administracion/categorias}"><i class="bi bi-tags-fill"></i> Categorías</a>
+  </div>
+
+  <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="row mb-4">
+    <div class="col-6 col-md-3 mb-3">
+         <div class="card shadow-sm border-0">
+           <div class="card-body d-flex justify-content-between align-items-center">
+             <div>
+                <h6 class="text-muted mb-1">Mascotas</h6>
+                <span class="h3 fw-bold" th:text="${totalMascotas}">0</span>
+             </div>
+             <i class="bi bi-heart-fill text-warning" style="font-size: 2rem;"></i>
+           </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card shadow-sm border-0">
+           <div class="card-body d-flex justify-content-between align-items-center">
+             <div>
+               <h6 class="text-muted mb-1">Usuarios</h6>
+               <span class="h3 fw-bold" th:text="${totalUsuarios}">0</span>
+             </div>
+             <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
+           </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card shadow-sm border-0">
+           <div class="card-body d-flex justify-content-between align-items-center">
+             <div>
+                <h6 class="text-muted mb-1">Solicitudes</h6>
+                <span class="h3 fw-bold" th:text="${totalSolicitudes}">0</span>
+             </div>
+             <i class="bi bi-house-heart-fill text-danger" style="font-size: 2rem;"></i>
+           </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card shadow-sm border-0">
+           <div class="card-body d-flex justify-content-between align-items-center">
+             <div>
+                <h6 class="text-muted mb-1">Servicios solicitados</h6>
+                <span class="h3 fw-bold" th:text="${totalServiciosSolicitados}">0</span>
+             </div>
+             <i class="bi bi-calendar-check-fill text-info" style="font-size: 2rem;"></i>
+           </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h4 class="fw-bold mb-0">Mascotas registradas</h4>
+         <button class="btn btn-warning fw-bold" type="button" data-bs-toggle="modal" data-bs-target="#modalMascota">
+            <i class="bi bi-plus-circle"></i> Agregar mascota
+         </button>
+       </div>
+
+       <div class="table-responsive">
+         <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Mascota</th>
+                <th>Especie</th>
+                <th>Sexo</th>
+                <th>Edad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+                <tr th:each="m : ${mascotas}">
+                <td><i class="bi bi-heart-fill text-warning"></i> <span th:text="${m.nombre}">Nombre</span></td>
+                   <td th:text="${m.especie}">Tipo</td>
+                   <td th:text="${m.sexo}">Genero</td>
+                   <td th:text="${m.edad}">Edad</td>
+                   <td>
+                     <span class="badge text-bg-success" th:if="${m.estado == 'Disponible'}" th:text="${m.estado}">Disponible</span>
+                     <span class="badge text-bg-warning text-dark" th:if="${m.estado == 'En proceso'}" th:text="${m.estado}">En proceso</span>
+                     <span class="badge text-bg-secondary" th:if="${m.estado == 'Adoptada'}" th:text="${m.estado}">Adoptada</span>
+                    </td>
+                    <td>
+                      <a class="btn btn-sm btn-warning" th:href="@{/administracion/editar/{id}(id=${m.idMascota})}">
+                           <i class="bi bi-pencil"></i>
+                      </a>
+                      <form th:action="@{/administracion/eliminar/{id}(id=${m.idMascota})}" method="post" class="d-inline" onsubmit="return confirm('¿Desea eliminar esta mascota?')">
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+             </tbody>
+           </table>
+         </div>
+    </div>
+  </div>
+
+  <!-- Usuarios -->
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-body">
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h4 class="fw-bold mb-0">Usuarios registrados</h4>
+         <button class="btn btn-warning fw-bold" type="button" data-bs-toggle="modal" data-bs-target="#modalUsuario">
+            <i class="bi bi-person-plus-fill"></i> Agregar usuario
+         </button>
+       </div>
+
+       <div class="table-responsive">
+         <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Rol</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${usuarios}">
+                   <td><i class="bi bi-person-fill text-primary"></i> <span th:text="${u.nombres + ' ' + u.apellidos}">Nombre</span></td>
+                   <td th:text="${u.correo}">correo</td>
+                   <td th:text="${u.telefono}">Teléfono</td>
+                   <td>
+                     <span class="badge text-bg-danger" th:if="${u.rol.nombreRol == 'ADMIN'}" th:text="${u.rol.nombreRol}">ADMIN</span>
+                     <span class="badge text-bg-info" th:unless="${u.rol.nombreRol == 'ADMIN'}" th:text="${u.rol.nombreRol}">ADOPTANTE</span>
+                   </td>
+                   <td>
+                      <a class="btn btn-sm btn-warning" th:href="@{/administracion/usuarios/editar/{id}(id=${u.idUsuarios})}">
+                           <i class="bi bi-pencil"></i>
+                      </a>
+                      <form th:action="@{/administracion/usuarios/eliminar/{id}(id=${u.idUsuarios})}" method="post" class="d-inline" onsubmit="return confirm('¿Desea eliminar este usuario?')">
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                      </form>
+                   </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(usuarios)}">
+                   <td colspan="5" class="text-center text-muted">No hay usuarios registrados.</td>
+                </tr>
+             </tbody>
+           </table>
+         </div>
+    </div>
+  </div>
+
+  <!-- Servicios -->
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-body">
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h4 class="fw-bold mb-0">Servicios registrados</h4>
+         <button class="btn btn-warning fw-bold" type="button" data-bs-toggle="modal" data-bs-target="#modalServicio">
+            <i class="bi bi-plus-circle"></i> Agregar servicio
+         </button>
+       </div>
+
+       <div class="table-responsive">
+         <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Servicio</th>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+                <th>Horario</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${servicios}">
+                   <td><i class="bi bi-calendar-check-fill text-info"></i> <span th:text="${s.nombreServicio}">Servicio</span></td>
+                   <td th:text="${s.categoria != null} ? ${s.categoria.nombre} : '—'">Categoría</td>
+                   <td style="max-width: 300px; white-space: normal;" th:text="${s.descripcion}">Descripción</td>
+                   <td th:text="'S/. ' + ${s.precio}">Precio</td>
+                   <td th:text="${s.horario}">Horario</td>
+                   <td>
+                      <a class="btn btn-sm btn-warning" th:href="@{/administracion/servicios/editar/{id}(id=${s.idServicio})}">
+                           <i class="bi bi-pencil"></i>
+                      </a>
+                      <form th:action="@{/administracion/servicios/eliminar/{id}(id=${s.idServicio})}" method="post" class="d-inline" onsubmit="return confirm('¿Desea eliminar este servicio?')">
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                      </form>
+                   </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(servicios)}">
+                   <td colspan="6" class="text-center text-muted">No hay servicios registrados.</td>
+                </tr>
+             </tbody>
+           </table>
+         </div>
+    </div>
+  </div>
+
+  <!-- Mensajes de contacto -->
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+          <i class="bi bi-envelope-paper-fill text-primary"></i> Mensajes de contacto
+        </h4>
+        <span class="badge text-bg-primary" th:text="${totalMensajes}">0</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Fecha</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Asunto</th>
+              <th>Mensaje</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${mensajes}">
+              <td th:text="${#temporals.format(c.fechaEnvio, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+              <td th:text="${c.nombre}">Nombre</td>
+              <td><a th:href="'mailto:' + ${c.email}" th:text="${c.email}">correo</a></td>
+              <td><span class="badge text-bg-info" th:text="${c.asunto}">Asunto</span></td>
+              <td style="max-width: 300px; white-space: normal;" th:text="${c.mensaje}">Mensaje</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(mensajes)}">
+              <td colspan="5" class="text-center text-muted">No hay mensajes todavía.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<div th:replace="~{fragmentos/footer :: footer}"></div>
+
+<div class="modal fade" id="modalMascota" tabindex="-1" aria-labelledby="modalMascotaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+       <div class="modal-header bg-dark text-white">
+         <h5 class="modal-title" id="modalMascotaLabel">
+            <i class="bi bi-heart-fill text-warning"></i>
+            <span th:text="${mascota.idMascota == null} ? 'Agregar mascota' : 'Editar mascota'">Agregar mascota</span>
+         </h5>
+         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+       </div>
+
+      <form th:action="@{/administracion/guardar}" th:object="${mascota}" method="post" novalidate>
+         <input type="hidden" th:field="*{idMascota}">
+         <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nombre:</label>
+              <input type="text" th:field="*{nombre}" class="form-control"
+                     th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" placeholder="Ej. Firulais">
+              <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Especie:</label>
+                <select th:field="*{especie}" class="form-select">
+                  <option value="Perro">Perro</option>
+                  <option value="Gato">Gato</option>
+                  <option value="Otro">Otro</option>
+                </select>
+                <div class="text-danger small" th:if="${#fields.hasErrors('especie')}" th:errors="*{especie}"></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Sexo:</label>
+                <select th:field="*{sexo}" class="form-select">
+                  <option value="Macho">Macho</option>
+                  <option value="Hembra">Hembra</option>
+                </select>
+                <div class="text-danger small" th:if="${#fields.hasErrors('sexo')}" th:errors="*{sexo}"></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Edad:</label>
+                <input type="text" th:field="*{edad}" class="form-control"
+                       th:classappend="${#fields.hasErrors('edad')} ? 'is-invalid'" placeholder="Ej. 2 Años">
+                <div class="text-danger small" th:if="${#fields.hasErrors('edad')}" th:errors="*{edad}"></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Raza:</label>
+                <input type="text" th:field="*{raza}" class="form-control" placeholder="Ej. Mestizo">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Características:</label>
+              <input type="text" th:field="*{caracteristicas}" class="form-control"
+                     th:classappend="${#fields.hasErrors('caracteristicas')} ? 'is-invalid'"
+                     placeholder="Ej. Mediano (14 kg) · Vacunado y esterilizado">
+              <div class="text-danger small" th:if="${#fields.hasErrors('caracteristicas')}" th:errors="*{caracteristicas}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Historia / Descripción:</label>
+              <textarea th:field="*{historia}" class="form-control" rows="3" placeholder="Breve historia de la mascota..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nombre de la foto (con extensión):</label>
+              <input type="text" th:field="*{imagenUrl}" class="form-control" placeholder="Ej. perro9.jpg">
+              <small class="form-text text-muted">Guarda la foto en la carpeta static/img/ del proyecto. Si lo dejas vacío se usa placeholder.jpg.</small>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Estado:</label>
+              <select th:field="*{estado}" class="form-select">
+                <option value="Disponible">Disponible</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Adoptada">Adoptada</option>
+              </select>
+            </div>
+         </div>
+
+         <div class="modal-footer">
+           <a th:href="@{/administracion}" class="btn btn-secondary">Cancelar</a>
+           <button type="submit" class="btn btn-warning fw-bold">Guardar mascota</button>
+         </div>
+       </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="modalUsuarioLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+       <div class="modal-header bg-dark text-white">
+         <h5 class="modal-title" id="modalUsuarioLabel">
+            <i class="bi bi-person-fill text-warning"></i>
+            <span th:text="${usuario.idUsuarios == null} ? 'Agregar usuario' : 'Editar usuario'">Agregar usuario</span>
+         </h5>
+         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+       </div>
+
+      <form th:action="@{/administracion/usuarios/guardar}" th:object="${usuario}" method="post" novalidate>
+         <input type="hidden" th:field="*{idUsuarios}">
+         <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Nombres:</label>
+                <input type="text" th:field="*{nombres}" class="form-control"
+                       th:classappend="${#fields.hasErrors('nombres')} ? 'is-invalid'" placeholder="Ej. María">
+                <div class="text-danger small" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Apellidos:</label>
+                <input type="text" th:field="*{apellidos}" class="form-control"
+                       th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid'" placeholder="Ej. Pérez">
+                <div class="text-danger small" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Correo:</label>
+              <input type="text" th:field="*{correo}" class="form-control"
+                     th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'" placeholder="Ej. correo@ejemplo.com">
+              <div class="text-danger small" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Contraseña:</label>
+              <input type="password" th:field="*{contrasena}" class="form-control"
+                     th:classappend="${#fields.hasErrors('contrasena') and (usuario.idUsuarios == null or !#strings.isEmpty(usuario.contrasena))} ? 'is-invalid'"
+                     placeholder="Mínimo 6 caracteres">
+              <div class="text-danger small" th:if="${#fields.hasErrors('contrasena') and (usuario.idUsuarios == null or !#strings.isEmpty(usuario.contrasena))}" th:errors="*{contrasena}"></div>
+              <small class="form-text text-muted" th:if="${usuario.idUsuarios != null}">Déjala vacía para conservar la contraseña actual.</small>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Teléfono:</label>
+                <input type="text" th:field="*{telefono}" class="form-control"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'" placeholder="Ej. 987654321">
+                <div class="text-danger small" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Rol:</label>
+                <select th:field="*{rol.idRol}" class="form-select">
+                  <option th:each="r : ${roles}" th:value="${r.idRol}" th:text="${r.nombreRol}">ADOPTANTE</option>
+                </select>
+              </div>
+            </div>
+         </div>
+
+         <div class="modal-footer">
+           <a th:href="@{/administracion}" class="btn btn-secondary">Cancelar</a>
+           <button type="submit" class="btn btn-warning fw-bold">Guardar usuario</button>
+         </div>
+       </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalServicio" tabindex="-1" aria-labelledby="modalServicioLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+       <div class="modal-header bg-dark text-white">
+         <h5 class="modal-title" id="modalServicioLabel">
+            <i class="bi bi-calendar-check-fill text-warning"></i>
+            <span th:text="${servicio.idServicio == null} ? 'Agregar servicio' : 'Editar servicio'">Agregar servicio</span>
+         </h5>
+         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+       </div>
+
+      <form th:action="@{/administracion/servicios/guardar}" th:object="${servicio}" method="post" novalidate>
+         <input type="hidden" th:field="*{idServicio}">
+         <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nombre del servicio:</label>
+              <input type="text" th:field="*{nombreServicio}" class="form-control"
+                     th:classappend="${#fields.hasErrors('nombreServicio')} ? 'is-invalid'" placeholder="Ej. Baño y Spa">
+              <div class="text-danger small" th:if="${#fields.hasErrors('nombreServicio')}" th:errors="*{nombreServicio}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Descripción:</label>
+              <textarea th:field="*{descripcion}" class="form-control" rows="3"
+                        th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'" placeholder="Breve descripción del servicio..."></textarea>
+              <div class="text-danger small" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <!-- Validación numérica: el precio debe ser un número mayor a 0, con hasta 6 enteros y 2 decimales (punto decimal). -->
+                <label class="form-label fw-bold">Precio (S/.):</label>
+                <input type="text" th:field="*{precio}" class="form-control" inputmode="decimal"
+                       th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'" placeholder="Ej. 40.00">
+                <div class="text-danger small" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Horario:</label>
+                <input type="text" th:field="*{horario}" class="form-control"
+                       th:classappend="${#fields.hasErrors('horario')} ? 'is-invalid'" placeholder="Ej. 09:00 a 18:00">
+                <div class="text-danger small" th:if="${#fields.hasErrors('horario')}" th:errors="*{horario}"></div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Categoría:</label>
+              <select th:field="*{categoria.idCategoria}" class="form-select">
+                <option value="">Sin categoría</option>
+                <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}">Salud</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nombre de la foto (con extensión):</label>
+              <input type="text" th:field="*{imagenUrl}" class="form-control" placeholder="Ej. servicio4.jpg">
+              <small class="form-text text-muted">Guarda la foto en la carpeta static/img/ del proyecto. Si lo dejas vacío se usa placeholder.jpg.</small>
+            </div>
+         </div>
+
+         <div class="modal-footer">
+           <a th:href="@{/administracion}" class="btn btn-secondary">Cancelar</a>
+           <button type="submit" class="btn btn-warning fw-bold">Guardar servicio</button>
+         </div>
+       </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:if="${abrirModal}">
+    document.addEventListener('DOMContentLoaded', function () {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMascota')).show();
+    });
+</script>
+
+<script th:inline="javascript">
+    document.getElementById('modalMascota').addEventListener('hidden.bs.modal', function () {
+        var panel = /*[[@{/administracion}]]*/ '/administracion';
+        if (window.location.pathname !== panel) {
+            window.location.href = panel;
+        }
+    });
+</script>
+<script th:if="${abrirModalUsuario}">
+    document.addEventListener('DOMContentLoaded', function () {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalUsuario')).show();
+    });
+</script>
+
+<script th:inline="javascript">
+    document.getElementById('modalUsuario').addEventListener('hidden.bs.modal', function () {
+        var panel = /*[[@{/administracion}]]*/ '/administracion';
+        if (window.location.pathname !== panel) {
+            window.location.href = panel;
+        }
+    });
+</script>
+<script th:if="${abrirModalServicio}">
+    document.addEventListener('DOMContentLoaded', function () {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalServicio')).show();
+    });
+</script>
+
+<script th:inline="javascript">
+    document.getElementById('modalServicio').addEventListener('hidden.bs.modal', function () {
+        var panel = /*[[@{/administracion}]]*/ '/administracion';
+        if (window.location.pathname !== panel) {
+            window.location.href = panel;
+        }
+    });
+</script>
+</body>
+</html>
